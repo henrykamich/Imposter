@@ -102,16 +102,34 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 #menuBtn.on{display:block;animation:fadein .4s ease}
 #menuBtn:active{transform:translateX(-50%) scale(.96)}
 @keyframes fadein{from{opacity:0}to{opacity:1}}
+#modal{
+  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
+  background:rgba(30,40,80,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;pointer-events:none;transition:opacity .25s ease;
+}
+#modal.open{opacity:1;pointer-events:auto}
+#modal .sheet{
+  width:100%;max-width:320px;text-align:center;padding:26px 20px 18px;border-radius:32px;
+  background:rgba(255,255,255,.72);border:1px solid var(--edge);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
+  box-shadow:0 20px 60px rgba(30,40,80,.25),inset 0 1px 0 rgba(255,255,255,.9);
+  transform:scale(.92) translateY(10px);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);
+}
+#modal.open .sheet{transform:none}
+#modal h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
+#modal p{margin:0 0 16px;color:var(--mute);font-size:15px}
 #ver{
   position:fixed;right:14px;bottom:10px;font-size:11px;color:var(--mute);
   opacity:.7;pointer-events:none;letter-spacing:.02em;
 }
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.screen{background:rgba(255,255,255,.88)}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .screen{background:rgba(255,255,255,.88)}#modal .sheet{background:rgba(255,255,255,.96)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div><div id="ver"></div>
 <button id="menuBtn" onclick="leaveRound()">Return to menu</button>
+<div id="modal"><div class="sheet"><h2 id="mTitle"></h2><p id="mText"></p><div id="mBtns"></div></div></div>
 <script>
-const VERSION='1.2.0';
+const VERSION='1.2.1';
 
 const BUILTIN=`category,word,hint
 Foods,Pizza,round
@@ -214,13 +232,42 @@ const words=()=>S.words;
 let R={};
 let timer;
 
+/* In-app dialogs (replace the system alert/confirm) */
+let dlgDone=null;
+function dialog(title,text,buttons,cancelValue){
+  return new Promise(res=>{
+    const close=v=>{
+      $('#modal').classList.remove('open');
+      dlgDone=null;res(v);
+    };
+    dlgDone=()=>close(cancelValue);
+    $('#mTitle').textContent=title;
+    $('#mText').textContent=text;
+    const box=$('#mBtns');box.innerHTML='';
+    buttons.forEach(b=>{
+      const el=document.createElement('button');
+      el.textContent=b.label;
+      if(b.primary)el.className='primary';
+      el.onclick=()=>close(b.value);
+      box.appendChild(el);
+    });
+    $('#modal').classList.add('open');
+  });
+}
+const ask=(title,text,yes='Confirm',no='Cancel')=>
+  dialog(title,text,[{label:yes,value:true,primary:true},{label:no,value:false}],false);
+const tell=(title,text)=>dialog(title,text,[{label:'OK',value:true,primary:true}],true);
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&dlgDone)dlgDone();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgDone)dlgDone();});
+
 function show(html,round){
   clearInterval(timer);
   $('#app').innerHTML='<div class="screen">'+html+'</div>';
   $('#menuBtn').classList.toggle('on',!!round);
 }
-function leaveRound(){
-  if(confirm('Return to the menu? The current round will be lost.'))setup();
+async function leaveRound(){
+  const ok=await ask('Return to menu?','The current round will be lost.','Return to menu','Keep playing');
+  if(ok)setup();
 }
 
 function setup(){
@@ -253,10 +300,10 @@ function readSetup(){
 function start(){readSetup();newRound();}
 function newRound(){
   const n=S.players.length;
-  if(n<2)return alert('Add at least 2 players.');
-  if(S.imps>=n||S.imps<1)return alert('Need fewer impostors than players.');
+  if(n<2)return tell('Not enough players','Add at least 2 players.');
+  if(S.imps>=n||S.imps<1)return tell('Too many impostors','You need fewer impostors than players.');
   const pool=words().filter(w=>S.cat==='All'||w.category===S.cat);
-  if(!pool.length)return alert('No words in that category.');
+  if(!pool.length)return tell('No words','There are no words in that category.');
   let choices=pool.filter(w=>w.word!==S.last);
   if(!choices.length)choices=pool;
   const pick=choices[Math.floor(Math.random()*choices.length)];
@@ -350,9 +397,11 @@ function importScreen(){
   <button onclick="setup()">Back</button>`);
   $('#f').onchange=e=>e.target.files[0].text().then(t=>$('#csv').value=t);
 }
-function doImport(){
+async function doImport(){
   const rows=parseCSV($('#csv').value);
-  S.words.push(...rows);save();alert(rows.length+' words added');setup();
+  S.words.push(...rows);save();
+  await tell('Import complete',rows.length+(rows.length===1?' word added.':' words added.'));
+  setup();
 }
 
 let editIdx=-1,edCat='All',edQ='';
@@ -399,24 +448,28 @@ function toggleHint(el){
 }
 function saveWord(){
   const w={category:clean($('#ec').value),word:clean($('#ew').value),hint:clean($('#eh').value)};
-  if(!w.category||!w.word||!w.hint)return alert('Fill in all three fields.');
+  if(!w.category||!w.word||!w.hint)return tell('Missing info','Fill in all three fields.');
   if(editIdx>=0)S.words[editIdx]=w;else S.words.push(w);
   editIdx=-1;save();editor();
 }
-function delWord(i){
-  if(!confirm('Delete "'+S.words[i].word+'"?'))return;
+async function delWord(i){
+  const ok=await ask('Delete word?','"'+S.words[i].word+'" will be removed.','Delete','Cancel');
+  if(!ok)return;
   S.words.splice(i,1);editIdx=-1;save();renderList();
 }
-function deleteCat(){
-  if(edCat==='All')return alert('Pick a category in the filter first.');
-  if(!confirm('Delete every word in "'+edCat+'"?'))return;
+async function deleteCat(){
+  if(edCat==='All')return tell('Pick a category','Choose a category in the filter first.');
+  const ok=await ask('Delete category?','Every word in "'+edCat+'" will be removed.','Delete all','Cancel');
+  if(!ok)return;
   S.words=S.words.filter(w=>w.category!==edCat);
   edCat='All';save();editor();
 }
-function restoreBuiltins(){
+async function restoreBuiltins(){
   const have=new Set(S.words.map(w=>w.category+'|'+w.word));
   const missing=parseCSV(BUILTIN).filter(w=>!have.has(w.category+'|'+w.word));
-  S.words.push(...missing);save();alert(missing.length+' restored');editor();
+  S.words.push(...missing);save();
+  await tell('Restored',missing.length+(missing.length===1?' word restored.':' words restored.'));
+  editor();
 }
 
 $('#ver').textContent='v'+VERSION;
