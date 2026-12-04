@@ -29,7 +29,7 @@ body::before{
   filter:blur(30px);animation:drift 22s ease-in-out infinite alternate;
 }
 @keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
-#app{width:100%;max-width:420px;padding:20px 16px 40px}
+#app{width:100%;max-width:420px;padding:20px 16px 100px}
 .screen{
   background:var(--glass);border:1px solid var(--edge);border-radius:34px;padding:26px 22px;
   -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
@@ -76,6 +76,10 @@ input[type=file]{padding:12px;font-size:14px}
 .clock.low{color:#c0392b}
 .clock.up{font-size:44px;animation:pulse 1s ease-in-out infinite}
 @keyframes pulse{50%{opacity:.45}}
+.ord{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:18px;
+  animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.ord b{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;
+  align-items:center;justify-content:center;font-size:14px;flex:none}
 .small{color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px}
 hr{border:0;border-top:1px solid var(--line);margin:22px 0}
@@ -89,6 +93,15 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 }
 .hint:active{background:rgba(255,255,255,1)}
 .item button.mini{width:auto;margin:0;padding:8px 14px;font-size:13px;border-radius:99px}
+#menuBtn{
+  display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);width:auto;margin:0;padding:11px 22px;border-radius:99px;font-size:14px;z-index:10;
+  background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
+  box-shadow:0 4px 16px rgba(30,40,80,.15),inset 0 1px 0 rgba(255,255,255,.9);
+}
+#menuBtn.on{display:block;animation:fadein .4s ease}
+#menuBtn:active{transform:translateX(-50%) scale(.96)}
+@keyframes fadein{from{opacity:0}to{opacity:1}}
 #ver{
   position:fixed;right:14px;bottom:10px;font-size:11px;color:var(--mute);
   opacity:.7;pointer-events:none;letter-spacing:.02em;
@@ -96,8 +109,9 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.screen{background:rgba(255,255,255,.88)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style></head><body><div id="app"></div><div id="ver"></div>
+<button id="menuBtn" onclick="leaveRound()">Return to menu</button>
 <script>
-const VERSION='1.1.0';
+const VERSION='1.2.0';
 
 const BUILTIN=`category,word,hint
 Foods,Pizza,round
@@ -200,7 +214,14 @@ const words=()=>S.words;
 let R={};
 let timer;
 
-function show(html){clearInterval(timer);const a=$('#app');a.innerHTML='<div class="screen">'+html+'</div>';}
+function show(html,round){
+  clearInterval(timer);
+  $('#app').innerHTML='<div class="screen">'+html+'</div>';
+  $('#menuBtn').classList.toggle('on',!!round);
+}
+function leaveRound(){
+  if(confirm('Return to the menu? The current round will be lost.'))setup();
+}
 
 function setup(){
   const cats=['All',...new Set(words().map(w=>w.category))];
@@ -247,7 +268,7 @@ function newRound(){
 function reveal(){
   if(R.i>=S.players.length)return play();
   show(`<p class="small" style="text-align:center">Pass the phone to</p><div class="big">${esc(S.players[R.i])}</div>
-  <button class="primary" onclick="secret()">Tap to see your role</button>`);
+  <button class="primary" onclick="secret()">Tap to see your role</button>`,true);
 }
 function secret(){
   const isImp=R.imps.includes(R.i);
@@ -257,14 +278,22 @@ function secret(){
     body=`<div class="big">IMPOSTOR</div><p style="text-align:center">Hint: <b>${esc(R.word.hint)}</b></p>`+
       (S.know&&others.length?`<p class="small" style="text-align:center">Other impostor: ${esc(others.join(', '))}</p>`:'');
   } else body=`<p class="small" style="text-align:center">The word is</p><div class="big">${esc(R.word.word)}</div>`;
-  show(body+`<button class="primary" onclick="R.i++;reveal()">Hide and pass</button>`);
+  show(body+`<button class="primary" onclick="R.i++;reveal()">Hide and pass</button>`,true);
 }
 
+function orderRows(){
+  return R.order.map((p,k)=>`<div class="ord" style="animation-delay:${k*50}ms"><b>${k+1}</b>${esc(S.players[p])}</div>`).join('');
+}
 function play(){
-  if(S.timerOn){R.t=0;return turn();}
-  const orderList=R.order.map((p,k)=>`${k+1}. ${esc(S.players[p])}`).join('<br>');
-  show(`<h1>Give your hints</h1><p>${orderList}</p>
-  <button class="primary" onclick="result()">Done, vote</button>`);
+  if(S.timerOn){
+    show(`<h1>Turn order</h1>
+    ${orderRows()}
+    <p class="small" style="text-align:center;margin-top:16px">${S.turns} round${S.turns>1?'s':''} · ${S.secs} seconds per turn</p>
+    <button class="primary bigbtn" onclick="R.t=0;turn()">Start timer</button>`,true);
+    return;
+  }
+  show(`<h1>Give your hints</h1>${orderRows()}
+  <button class="primary" style="margin-top:18px" onclick="result()">Done, vote</button>`,true);
 }
 function turn(){
   const n=R.order.length,total=n*S.turns;
@@ -277,7 +306,7 @@ function turn(){
   <div class="clock" id="clock"></div>
   <p class="small" style="text-align:center">${nextName?'Up next: '+esc(nextName):'Last turn'}</p>
   <button class="primary bigbtn" onclick="R.t++;turn()">${nextName?'Done, next player':'Done, go to vote'}</button>
-  <button onclick="result()">Skip to vote</button>`);
+  <button onclick="result()">Skip to vote</button>`,true);
   const end=Date.now()+S.secs*1000;
   const tick=()=>{
     const c=$('#clock');if(!c)return clearInterval(timer);
@@ -293,7 +322,7 @@ function result(){
   show(`<h1>Reveal</h1><p>Word: <b>${esc(R.word.word)}</b></p><p>Impostor(s): <b>${esc(names)}</b></p>
   <button onclick="award('caught')">Impostors caught</button>
   <button onclick="award('guessed')">Caught, but guessed the word</button>
-  <button onclick="award('escaped')">Impostors escaped</button>`);
+  <button onclick="award('escaped')">Impostors escaped</button>`,true);
 }
 function award(r){
   const add=(i,p)=>S.scores[S.players[i]]=(S.scores[S.players[i]]||0)+p;
