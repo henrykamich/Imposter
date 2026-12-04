@@ -3,6 +3,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Impostor</title>
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Impostor">
 <meta name="theme-color" content="#eceef4">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
@@ -77,10 +80,16 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 }
 .hint:active{background:rgba(255,255,255,1)}
 .item button.mini{width:auto;margin:0;padding:8px 14px;font-size:13px;border-radius:99px}
+#ver{
+  position:fixed;right:14px;bottom:10px;font-size:11px;color:var(--mute);
+  opacity:.7;pointer-events:none;letter-spacing:.02em;
+}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.screen{background:rgba(255,255,255,.88)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"></div>
+</style></head><body><div id="app"></div><div id="ver"></div>
 <script>
+const VERSION='1.1.0';
+
 const BUILTIN=`category,word,hint
 Foods,Pizza,round
 Foods,Banana,yellow
@@ -184,10 +193,10 @@ function setup(){
   if(!cats.includes(S.cat))S.cat='All';
   show(`<h1>Impostor</h1>
   <textarea id="pl" rows="5" placeholder="One player per line">${esc(S.players.join('\n'))}</textarea>
-  <label>Impostors <input id="imps" type="number" min="1" value="${S.imps}" style="width:70px"></label>
+  <label>Impostors <input id="imps" type="number" min="1" value="${S.imps}"></label>
   <label>Impostors know each other <input id="know" type="checkbox" ${S.know?'checked':''}></label>
   <label>Timer <input id="tOn" type="checkbox" ${S.timerOn?'checked':''}></label>
-  <label>Seconds <input id="secs" type="number" min="10" value="${S.secs}" style="width:90px"></label>
+  <label>Seconds <input id="secs" type="number" min="10" value="${S.secs}"></label>
   <select id="cat">${cats.map(c=>`<option ${c===S.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
   <button class="primary" onclick="start()">Start round</button>
   <button onclick="importScreen()">Import words</button>
@@ -288,7 +297,7 @@ function editor(){
     <input id="eh" placeholder="Impostor hint" value="${esc(e.hint)}">
     <button class="primary" onclick="saveWord()">${editIdx>=0?'Save changes':'Add word'}</button>
     ${editIdx>=0?'<button onclick="editIdx=-1;editor()">Cancel edit</button>':''}
-    <hr style="border:0;border-top:1px solid #ddd;margin:20px 0">
+    <hr>
     <select id="fc" onchange="edCat=this.value;renderList()">
       ${['All',...cats].map(c=>`<option ${c===edCat?'selected':''}>${esc(c)}</option>`).join('')}</select>
     <input id="fq" placeholder="Search words" value="${esc(edQ)}" oninput="edQ=this.value;renderList()">
@@ -339,5 +348,6 @@ function restoreBuiltins(){
   S.words.push(...missing);save();alert(missing.length+' restored');editor();
 }
 
+$('#ver').textContent='v'+VERSION;
 setup();
 </script></body></html>
