@@ -51,6 +51,7 @@ button{cursor:pointer;font-weight:600;transition:transform .15s ease,background 
 button:active{transform:scale(.97)}
 button.primary{background:linear-gradient(180deg,#3a3a3d,#1d1d1f);color:#fff;border-color:transparent;
   box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25)}
+button.bigbtn{padding:28px 16px;font-size:20px;border-radius:30px;margin:10px 0}
 select{background-image:linear-gradient(45deg,transparent 50%,#6e6e73 50%),linear-gradient(135deg,#6e6e73 50%,transparent 50%);
   background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
 label{display:flex;align-items:center;justify-content:space-between;margin:12px 2px;font-size:16px}
@@ -66,7 +67,15 @@ label input[type=checkbox]::after{
 label input[type=checkbox]:checked{background:var(--ink)}
 label input[type=checkbox]:checked::after{transform:translateX(20px)}
 input[type=file]{padding:12px;font-size:14px}
+.panel{max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease,opacity .3s ease,margin .3s ease}
+.panel.open{max-height:240px;opacity:1}
+.panel .inner{background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:24px;padding:4px 16px;margin:4px 0 8px}
 .big{font-size:40px;text-align:center;margin:56px 0;font-weight:700;letter-spacing:-.02em}
+.clock{font-size:68px;font-weight:700;text-align:center;letter-spacing:-.02em;margin:22px 0;
+  font-variant-numeric:tabular-nums;transition:color .3s ease}
+.clock.low{color:#c0392b}
+.clock.up{font-size:44px;animation:pulse 1s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.45}}
 .small{color:var(--mute);font-size:13px}
 .row{display:flex;gap:8px}
 hr{border:0;border-top:1px solid var(--line);margin:22px 0}
@@ -177,16 +186,21 @@ const parseCSV=t=>t.trim().split(/\r?\n/).map(l=>l.split(',').map(c=>c.trim())).
   .map(([category,word,hint])=>({category,word,hint}));
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const clean=s=>s.replace(/,/g,' ').trim();
+const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
 
 let S=JSON.parse(localStorage.getItem('imp')||'null')||{
   players:['Player 1','Player 2','Player 3'],scores:{},imps:1,know:false,
-  timerOn:true,secs:120,cat:'All'};
+  timerOn:false,secs:30,turns:1,cat:'All'};
+if(!S.words){S.words=[...parseCSV(BUILTIN),...(S.custom||[])];delete S.custom;}
+if(!S.turns)S.turns=1;
+if(!S.secs||S.secs>600)S.secs=30;
 const save=()=>localStorage.setItem('imp',JSON.stringify(S));
-if(!S.words){S.words=[...parseCSV(BUILTIN),...(S.custom||[])];delete S.custom;save();}
+save();
 const words=()=>S.words;
 let R={};
+let timer;
 
-function show(html){const a=$('#app');a.innerHTML='<div class="screen">'+html+'</div>';}
+function show(html){clearInterval(timer);const a=$('#app');a.innerHTML='<div class="screen">'+html+'</div>';}
 
 function setup(){
   const cats=['All',...new Set(words().map(w=>w.category))];
@@ -195,33 +209,44 @@ function setup(){
   <textarea id="pl" rows="5" placeholder="One player per line">${esc(S.players.join('\n'))}</textarea>
   <label>Impostors <input id="imps" type="number" min="1" value="${S.imps}"></label>
   <label>Impostors know each other <input id="know" type="checkbox" ${S.know?'checked':''}></label>
-  <label>Timer <input id="tOn" type="checkbox" ${S.timerOn?'checked':''}></label>
-  <label>Seconds <input id="secs" type="number" min="10" value="${S.secs}"></label>
+  <label>Timers <input id="tOn" type="checkbox" ${S.timerOn?'checked':''}
+    onchange="$('#tpanel').classList.toggle('open',this.checked)"></label>
+  <div id="tpanel" class="panel ${S.timerOn?'open':''}"><div class="inner">
+    <label>Rounds <input id="turns" type="number" min="1" value="${S.turns}"></label>
+    <label>Seconds per turn <input id="secs" type="number" min="5" value="${S.secs}"></label>
+  </div></div>
   <select id="cat">${cats.map(c=>`<option ${c===S.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
   <button class="primary" onclick="start()">Start round</button>
-  <button onclick="importScreen()">Import words</button>
-  <button onclick="editIdx=-1;editor()">Word manager</button>
-  <button onclick="scoreboard()">Scores</button>`);
+  <button onclick="readSetup();importScreen()">Import words</button>
+  <button onclick="readSetup();editIdx=-1;editor()">Word manager</button>
+  <button onclick="readSetup();scoreboard()">Scores</button>`);
 }
 function readSetup(){
   S.players=$('#pl').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  S.imps=+$('#imps').value;S.know=$('#know').checked;
-  S.timerOn=$('#tOn').checked;S.secs=+$('#secs').value;S.cat=$('#cat').value;save();
+  S.imps=Math.max(1,+$('#imps').value||1);S.know=$('#know').checked;
+  S.timerOn=$('#tOn').checked;
+  S.turns=Math.max(1,Math.floor(+$('#turns').value)||1);
+  S.secs=Math.max(5,Math.floor(+$('#secs').value)||30);
+  S.cat=$('#cat').value;save();
 }
-function start(){
-  readSetup();
+function start(){readSetup();newRound();}
+function newRound(){
   const n=S.players.length;
+  if(n<2)return alert('Add at least 2 players.');
   if(S.imps>=n||S.imps<1)return alert('Need fewer impostors than players.');
   const pool=words().filter(w=>S.cat==='All'||w.category===S.cat);
   if(!pool.length)return alert('No words in that category.');
-  const pick=pool[Math.floor(Math.random()*pool.length)];
+  let choices=pool.filter(w=>w.word!==S.last);
+  if(!choices.length)choices=pool;
+  const pick=choices[Math.floor(Math.random()*choices.length)];
+  S.last=pick.word;save();
   const idx=[...S.players.keys()].sort(()=>Math.random()-.5);
-  R={word:pick,imps:idx.slice(0,S.imps),order:[...idx].sort(()=>Math.random()-.5),i:0};
+  R={word:pick,imps:idx.slice(0,S.imps),order:[...idx].sort(()=>Math.random()-.5),i:0,t:0};
   reveal();
 }
 function reveal(){
   if(R.i>=S.players.length)return play();
-  show(`<p class="small">Pass the phone to</p><div class="big">${esc(S.players[R.i])}</div>
+  show(`<p class="small" style="text-align:center">Pass the phone to</p><div class="big">${esc(S.players[R.i])}</div>
   <button class="primary" onclick="secret()">Tap to see your role</button>`);
 }
 function secret(){
@@ -234,19 +259,34 @@ function secret(){
   } else body=`<p class="small" style="text-align:center">The word is</p><div class="big">${esc(R.word.word)}</div>`;
   show(body+`<button class="primary" onclick="R.i++;reveal()">Hide and pass</button>`);
 }
-let timer;
+
 function play(){
+  if(S.timerOn){R.t=0;return turn();}
   const orderList=R.order.map((p,k)=>`${k+1}. ${esc(S.players[p])}`).join('<br>');
   show(`<h1>Give your hints</h1><p>${orderList}</p>
-  ${S.timerOn?'<div class="big" id="clock"></div>':''}
-  <button class="primary" onclick="clearInterval(timer);result()">Done, vote</button>`);
-  if(S.timerOn){
-    let t=S.secs;
-    const tick=()=>{const c=$('#clock');if(!c)return clearInterval(timer);
-      c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
-      if(t--<=0){clearInterval(timer);c.textContent='Time!';}};
-    clearInterval(timer);tick();timer=setInterval(tick,1000);
-  }
+  <button class="primary" onclick="result()">Done, vote</button>`);
+}
+function turn(){
+  const n=R.order.length,total=n*S.turns;
+  if(R.t>=total)return result();
+  const p=R.order[R.t%n],rnd=Math.floor(R.t/n)+1;
+  const nextName=R.t+1<total?S.players[R.order[(R.t+1)%n]]:null;
+  show(`<p class="small" style="text-align:center;margin-bottom:0">Round ${rnd} of ${S.turns}</p>
+  <p class="small" style="text-align:center;margin:14px 0 0">Active player</p>
+  <div class="big" style="margin:8px 0 0">${esc(S.players[p])}</div>
+  <div class="clock" id="clock"></div>
+  <p class="small" style="text-align:center">${nextName?'Up next: '+esc(nextName):'Last turn'}</p>
+  <button class="primary bigbtn" onclick="R.t++;turn()">${nextName?'Done, next player':'Done, go to vote'}</button>
+  <button onclick="result()">Skip to vote</button>`);
+  const end=Date.now()+S.secs*1000;
+  const tick=()=>{
+    const c=$('#clock');if(!c)return clearInterval(timer);
+    const left=Math.max(0,Math.ceil((end-Date.now())/1000));
+    if(left>0){c.textContent=fmt(left);c.classList.toggle('low',left<=10);}
+    else{c.textContent="Time's up";c.classList.add('low','up');clearInterval(timer);
+      if(navigator.vibrate)navigator.vibrate(200);}
+  };
+  tick();timer=setInterval(tick,250);
 }
 function result(){
   const names=R.imps.map(i=>S.players[i]).join(', ');
@@ -267,7 +307,9 @@ function award(r){
 }
 function scoreboard(){
   const rows=S.players.map(p=>`<label><span>${esc(p)}</span><b>${S.scores[p]||0}</b></label>`).join('');
-  show(`<h1>Scores</h1>${rows}<button class="primary" onclick="setup()">Next round</button>
+  show(`<h1>Scores</h1>${rows}
+  <button class="primary" onclick="newRound()">Next round</button>
+  <button onclick="setup()">Return to menu</button>
   <button onclick="S.scores={};save();scoreboard()">Reset scores</button>`);
 }
 
