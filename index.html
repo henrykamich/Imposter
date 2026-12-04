@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Impostor</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,sans-serif;background:#fff;color:#111;display:flex;justify-content:center}
+#app{width:100%;max-width:420px;padding:24px;min-height:100vh}
+.screen{animation:fade .3s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-weight:300;letter-spacing:.1em;text-transform:uppercase;font-size:20px}
+button,input,select,textarea{font:inherit;width:100%;padding:14px;margin:6px 0;border:1px solid #111;background:#fff;color:#111;border-radius:0}
+button{cursor:pointer;transition:.15s}
+button.primary,button:active{background:#111;color:#fff}
+label{display:flex;align-items:center;justify-content:space-between;margin:10px 0}
+label input{width:auto;margin:0}
+.big{font-size:36px;text-align:center;margin:60px 0;font-weight:300}
+.small{color:#777;font-size:13px}
+.row{display:flex;gap:8px}
+.item{display:flex;align-items:center;gap:8px;border-bottom:1px solid #ddd;padding:10px 0}
+.item .w{flex:1}
+.item .c{font-size:12px;color:#777}
+.hint{display:inline-block;width:auto;margin:4px 0 0;padding:2px 8px;border:1px dashed #999;font-size:13px;color:#777;cursor:pointer}
+.item button.mini{width:auto;margin:0;padding:6px 10px;font-size:13px}
+</style></head><body><div id="app"></div>
+<script>
+const BUILTIN=`category,word,hint
+Foods,Pizza,round
+Foods,Banana,yellow
+Foods,Sushi,rice
+Foods,Taco,folded
+Foods,Pancake,breakfast
+Foods,Popcorn,movies
+Foods,Watermelon,summer
+Foods,Spaghetti,twirl
+Foods,Hamburger,bun
+Foods,Ice Cream,melts
+Foods,Pretzel,knot
+Foods,Avocado,green
+Foods,Donut,hole
+Foods,Soup,spoon
+Foods,Cheese,aged
+Foods,Cereal,milk
+Objects,Umbrella,rain
+Objects,Backpack,straps
+Objects,Mirror,reflection
+Objects,Scissors,cut
+Objects,Candle,wax
+Objects,Key,lock
+Objects,Headphones,music
+Objects,Toothbrush,morning
+Objects,Clock,ticking
+Objects,Ladder,climb
+Objects,Pillow,soft
+Objects,Flashlight,dark
+Objects,Wallet,cards
+Objects,Sunglasses,bright
+Objects,Blanket,cozy
+Objects,Broom,sweep
+Activities,Swimming,water
+Activities,Camping,outdoors
+Activities,Karaoke,microphone
+Activities,Bowling,pins
+Activities,Fishing,patience
+Activities,Dancing,rhythm
+Activities,Hiking,trail
+Activities,Painting,canvas
+Activities,Skiing,snow
+Activities,Cooking,kitchen
+Activities,Yoga,stretch
+Activities,Gardening,soil
+Activities,Skateboarding,tricks
+Activities,Picnic,blanket
+Activities,Surfing,waves
+Activities,Chess,strategy
+Animals,Penguin,cold
+Animals,Elephant,heavy
+Animals,Owl,night
+Animals,Giraffe,tall
+Animals,Octopus,arms
+Animals,Kangaroo,pouch
+Animals,Dolphin,clicks
+Animals,Bee,buzz
+Animals,Turtle,shell
+Animals,Fox,sly
+Animals,Camel,desert
+Animals,Flamingo,pink
+Animals,Squirrel,acorns
+Animals,Shark,fin
+Animals,Frog,pond
+Animals,Bat,cave
+Places,Beach,sand
+Places,Library,quiet
+Places,Airport,travel
+Places,Hospital,doctors
+Places,Zoo,cages
+Places,Museum,exhibits
+Places,Gym,sweat
+Places,Cinema,dark
+Places,Farm,barn
+Places,Bakery,morning
+Places,Lighthouse,coast
+Places,Castle,medieval
+Places,Subway,underground
+Places,Playground,swings
+Places,Casino,luck
+Places,Volcano,hot`;
+
+const $=s=>document.querySelector(s);
+const parseCSV=t=>t.trim().split(/\r?\n/).map(l=>l.split(',').map(c=>c.trim())).filter(r=>r.length>=3&&r[0].toLowerCase()!=='category')
+  .map(([category,word,hint])=>({category,word,hint}));
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const clean=s=>s.replace(/,/g,' ').trim();
+
+let S=JSON.parse(localStorage.getItem('imp')||'null')||{
+  players:['Player 1','Player 2','Player 3'],scores:{},imps:1,know:false,
+  timerOn:true,secs:120,cat:'All'};
+const save=()=>localStorage.setItem('imp',JSON.stringify(S));
+if(!S.words){S.words=[...parseCSV(BUILTIN),...(S.custom||[])];delete S.custom;save();}
+const words=()=>S.words;
+let R={};
+
+function show(html){const a=$('#app');a.innerHTML='<div class="screen">'+html+'</div>';}
+
+function setup(){
+  const cats=['All',...new Set(words().map(w=>w.category))];
+  if(!cats.includes(S.cat))S.cat='All';
+  show(`<h1>Impostor</h1>
+  <textarea id="pl" rows="5" placeholder="One player per line">${esc(S.players.join('\n'))}</textarea>
+  <label>Impostors <input id="imps" type="number" min="1" value="${S.imps}" style="width:70px"></label>
+  <label>Impostors know each other <input id="know" type="checkbox" ${S.know?'checked':''}></label>
+  <label>Timer <input id="tOn" type="checkbox" ${S.timerOn?'checked':''}></label>
+  <label>Seconds <input id="secs" type="number" min="10" value="${S.secs}" style="width:90px"></label>
+  <select id="cat">${cats.map(c=>`<option ${c===S.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <button class="primary" onclick="start()">Start round</button>
+  <button onclick="importScreen()">Import words</button>
+  <button onclick="editIdx=-1;editor()">Word manager</button>
+  <button onclick="scoreboard()">Scores</button>`);
+}
+function readSetup(){
+  S.players=$('#pl').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  S.imps=+$('#imps').value;S.know=$('#know').checked;
+  S.timerOn=$('#tOn').checked;S.secs=+$('#secs').value;S.cat=$('#cat').value;save();
+}
+function start(){
+  readSetup();
+  const n=S.players.length;
+  if(S.imps>=n||S.imps<1)return alert('Need fewer impostors than players.');
+  const pool=words().filter(w=>S.cat==='All'||w.category===S.cat);
+  if(!pool.length)return alert('No words in that category.');
+  const pick=pool[Math.floor(Math.random()*pool.length)];
+  const idx=[...S.players.keys()].sort(()=>Math.random()-.5);
+  R={word:pick,imps:idx.slice(0,S.imps),order:[...idx].sort(()=>Math.random()-.5),i:0};
+  reveal();
+}
+function reveal(){
+  if(R.i>=S.players.length)return play();
+  show(`<p class="small">Pass the phone to</p><div class="big">${esc(S.players[R.i])}</div>
+  <button class="primary" onclick="secret()">Tap to see your role</button>`);
+}
+function secret(){
+  const isImp=R.imps.includes(R.i);
+  let body;
+  if(isImp){
+    const others=R.imps.filter(x=>x!==R.i).map(x=>S.players[x]);
+    body=`<div class="big">IMPOSTOR</div><p style="text-align:center">Hint: <b>${esc(R.word.hint)}</b></p>`+
+      (S.know&&others.length?`<p class="small" style="text-align:center">Other impostor: ${esc(others.join(', '))}</p>`:'');
+  } else body=`<p class="small" style="text-align:center">The word is</p><div class="big">${esc(R.word.word)}</div>`;
+  show(body+`<button class="primary" onclick="R.i++;reveal()">Hide and pass</button>`);
+}
+let timer;
+function play(){
+  const orderList=R.order.map((p,k)=>`${k+1}. ${esc(S.players[p])}`).join('<br>');
+  show(`<h1>Give your hints</h1><p>${orderList}</p>
+  ${S.timerOn?'<div class="big" id="clock"></div>':''}
+  <button class="primary" onclick="clearInterval(timer);result()">Done, vote</button>`);
+  if(S.timerOn){
+    let t=S.secs;
+    const tick=()=>{const c=$('#clock');if(!c)return clearInterval(timer);
+      c.textContent=Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+      if(t--<=0){clearInterval(timer);c.textContent='Time!';}};
+    clearInterval(timer);tick();timer=setInterval(tick,1000);
+  }
+}
+function result(){
+  const names=R.imps.map(i=>S.players[i]).join(', ');
+  show(`<h1>Reveal</h1><p>Word: <b>${esc(R.word.word)}</b></p><p>Impostor(s): <b>${esc(names)}</b></p>
+  <button onclick="award('caught')">Impostors caught</button>
+  <button onclick="award('guessed')">Caught, but guessed the word</button>
+  <button onclick="award('escaped')">Impostors escaped</button>`);
+}
+function award(r){
+  const add=(i,p)=>S.scores[S.players[i]]=(S.scores[S.players[i]]||0)+p;
+  S.players.forEach((_,i)=>{
+    const imp=R.imps.includes(i);
+    if(r==='caught'&&!imp)add(i,1);
+    if(r==='guessed'&&imp)add(i,1);
+    if(r==='escaped'&&imp)add(i,2);
+  });
+  save();scoreboard();
+}
+function scoreboard(){
+  const rows=S.players.map(p=>`<label><span>${esc(p)}</span><b>${S.scores[p]||0}</b></label>`).join('');
+  show(`<h1>Scores</h1>${rows}<button class="primary" onclick="setup()">Next round</button>
+  <button onclick="S.scores={};save();scoreboard()">Reset scores</button>`);
+}
+
+function importScreen(){
+  show(`<h1>Import words</h1><p class="small">CSV: category,word,hint (one per line)</p>
+  <textarea id="csv" rows="8"></textarea><input type="file" id="f" accept=".csv,.txt">
+  <button class="primary" onclick="doImport()">Add words</button>
+  <button onclick="editIdx=-1;editor()">Word manager</button>
+  <button onclick="setup()">Back</button>`);
+  $('#f').onchange=e=>e.target.files[0].text().then(t=>$('#csv').value=t);
+}
+function doImport(){
+  const rows=parseCSV($('#csv').value);
+  S.words.push(...rows);save();alert(rows.length+' words added');setup();
+}
+
+let editIdx=-1,edCat='All',edQ='';
+function editor(){
+  const e=editIdx>=0?S.words[editIdx]:{category:'',word:'',hint:''};
+  const cats=[...new Set(S.words.map(w=>w.category))].sort();
+  if(edCat!=='All'&&!cats.includes(edCat))edCat='All';
+  show(`<h1>Word manager</h1>
+    <p class="small">${editIdx>=0?'Editing word':'Add a word'}</p>
+    <input id="ec" list="cl" placeholder="Category" value="${esc(e.category)}">
+    <datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+    <input id="ew" placeholder="Word" value="${esc(e.word)}">
+    <input id="eh" placeholder="Impostor hint" value="${esc(e.hint)}">
+    <button class="primary" onclick="saveWord()">${editIdx>=0?'Save changes':'Add word'}</button>
+    ${editIdx>=0?'<button onclick="editIdx=-1;editor()">Cancel edit</button>':''}
+    <hr style="border:0;border-top:1px solid #ddd;margin:20px 0">
+    <select id="fc" onchange="edCat=this.value;renderList()">
+      ${['All',...cats].map(c=>`<option ${c===edCat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+    <input id="fq" placeholder="Search words" value="${esc(edQ)}" oninput="edQ=this.value;renderList()">
+    <p class="small" id="count"></p>
+    <div id="list"></div>
+    <button onclick="restoreBuiltins()">Restore missing built-in words</button>
+    <button onclick="deleteCat()">Delete this category</button>
+    <button onclick="editIdx=-1;setup()">Back</button>`);
+  renderList();
+}
+function renderList(){
+  const q=edQ.toLowerCase();
+  const items=S.words.map((w,i)=>({w,i})).filter(({w})=>
+    (edCat==='All'||w.category===edCat)&&(!q||w.word.toLowerCase().includes(q)));
+  $('#count').textContent=items.length+' words';
+  $('#list').innerHTML=items.map(({w,i})=>`
+    <div class="item">
+      <div class="w"><div class="c">${esc(w.category)}</div>${esc(w.word)}<br>
+        <span class="hint" data-h="${esc(w.hint)}" onclick="toggleHint(this)">Show hint</span></div>
+      <button class="mini" onclick="editIdx=${i};editor();window.scrollTo(0,0)">Edit</button>
+      <button class="mini" onclick="delWord(${i})">Delete</button>
+    </div>`).join('')||'<p class="small">Nothing here.</p>';
+}
+function toggleHint(el){
+  const shown=el.dataset.shown==='1';
+  el.textContent=shown?'Show hint':el.dataset.h;
+  el.dataset.shown=shown?'0':'1';
+}
+function saveWord(){
+  const w={category:clean($('#ec').value),word:clean($('#ew').value),hint:clean($('#eh').value)};
+  if(!w.category||!w.word||!w.hint)return alert('Fill in all three fields.');
+  if(editIdx>=0)S.words[editIdx]=w;else S.words.push(w);
+  editIdx=-1;save();editor();
+}
+function delWord(i){
+  if(!confirm('Delete "'+S.words[i].word+'"?'))return;
+  S.words.splice(i,1);editIdx=-1;save();renderList();
+}
+function deleteCat(){
+  if(edCat==='All')return alert('Pick a category in the filter first.');
+  if(!confirm('Delete every word in "'+edCat+'"?'))return;
+  S.words=S.words.filter(w=>w.category!==edCat);
+  edCat='All';save();editor();
+}
+function restoreBuiltins(){
+  const have=new Set(S.words.map(w=>w.category+'|'+w.word));
+  const missing=parseCSV(BUILTIN).filter(w=>!have.has(w.category+'|'+w.word));
+  S.words.push(...missing);save();alert(missing.length+' restored');editor();
+}
+
+setup();
+</script></body></html>
