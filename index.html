@@ -269,6 +269,10 @@ async function leaveRound(){
   const ok=await ask('Return to menu?','The current round will be lost.','Return to menu','Keep playing');
   if(ok)setup();
 }
+async function skipToVote(){
+  const ok=await ask('Skip to vote?','The remaining turns will be skipped.','Skip to vote','Keep going');
+  if(ok)result();
+}
 
 function setup(){
   const cats=['All',...new Set(words().map(w=>w.category))];
@@ -353,7 +357,7 @@ function turn(){
   <div class="clock" id="clock"></div>
   <p class="small" style="text-align:center">${nextName?'Up next: '+esc(nextName):'Last turn'}</p>
   <button class="primary bigbtn" onclick="R.t++;turn()">${nextName?'Done, next player':'Done, go to vote'}</button>
-  <button onclick="result()">Skip to vote</button>`,true);
+  <button onclick="skipToVote()">Skip to vote</button>`,true);
   const end=Date.now()+S.secs*1000;
   const tick=()=>{
     const c=$('#clock');if(!c)return clearInterval(timer);
