@@ -1,481 +1,476 @@
 <!DOCTYPE html>
-<html lang="en"><head>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Impostor</title>
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="manifest" href="manifest.webmanifest">
-<meta name="apple-mobile-web-app-title" content="Impostor">
-<meta name="theme-color" content="#eceef4">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Imposter</title>
+<meta name="theme-color" content="#dfe7f5">
 <style>
-:root{
-  --ink:#1d1d1f;--mute:#6e6e73;
-  --glass:rgba(255,255,255,.5);--glass2:rgba(255,255,255,.65);
-  --edge:rgba(255,255,255,.75);--line:rgba(0,0,0,.08);
-}
+:root{--ink:#1d2433;--glass:rgba(255,255,255,.55);--edge:rgba(255,255,255,.75);--accent:#2b3a67}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-body{
-  margin:0;min-height:100vh;display:flex;justify-content:center;
-  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","SF Pro Display","Helvetica Neue",Helvetica,Arial,sans-serif;
-  color:var(--ink);background:#eceef4;-webkit-font-smoothing:antialiased;
-}
-body::before{
-  content:"";position:fixed;inset:-20%;z-index:-1;
-  background:
-    radial-gradient(40% 35% at 20% 25%,rgba(150,180,255,.55),transparent 70%),
-    radial-gradient(35% 35% at 80% 20%,rgba(255,170,210,.45),transparent 70%),
-    radial-gradient(45% 40% at 60% 85%,rgba(170,235,215,.5),transparent 70%);
-  filter:blur(30px);animation:drift 22s ease-in-out infinite alternate;
-}
+body{margin:0;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:#dfe7f5;display:flex;justify-content:center}
+body::before{content:"";position:fixed;inset:-20%;z-index:-1;background:radial-gradient(circle at 20% 20%,#bcd4ff,transparent 45%),radial-gradient(circle at 80% 30%,#e3c9ff,transparent 45%),radial-gradient(circle at 50% 85%,#ffd6e0,transparent 45%);animation:drift 22s ease-in-out infinite alternate}
 @keyframes drift{to{transform:translate(4%,3%) scale(1.08)}}
-#app{width:100%;max-width:420px;padding:20px 16px 100px}
-.screen{
-  background:var(--glass);border:1px solid var(--edge);border-radius:34px;padding:26px 22px;
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:0 10px 40px rgba(30,40,80,.12),inset 0 1px 0 rgba(255,255,255,.9);
-  animation:rise .45s cubic-bezier(.2,.8,.2,1);
-}
-@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.985)}to{opacity:1;transform:none}}
-h1{font-size:30px;font-weight:700;letter-spacing:-.02em;margin:0 0 14px}
-p{line-height:1.45}
-button,input,select,textarea{
-  font:inherit;width:100%;padding:15px 16px;margin:6px 0;color:var(--ink);
-  border:1px solid var(--line);border-radius:20px;background:var(--glass2);outline:none;
-  -webkit-appearance:none;appearance:none;
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.8);
-}
-textarea{resize:none}
-input:focus,select:focus,textarea:focus{border-color:rgba(0,0,0,.25);background:rgba(255,255,255,.85)}
-button{cursor:pointer;font-weight:600;transition:transform .15s ease,background .2s ease}
+#app{width:100%;max-width:460px;padding:20px 16px 90px}
+.screen{position:relative;background:var(--glass);-webkit-backdrop-filter:blur(18px);backdrop-filter:blur(18px);border:1px solid var(--edge);border-radius:22px;padding:22px 18px;box-shadow:0 10px 40px rgba(60,80,140,.15);animation:rise .35s ease}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:10px 0 6px;text-align:center}
+p{margin:6px 0 12px;text-align:center;color:#4a5470;line-height:1.4}
+button,input,select,textarea{font:inherit;color:var(--ink)}
+button{display:block;width:100%;margin:8px 0;padding:13px;border:1px solid var(--edge);border-radius:14px;background:rgba(255,255,255,.6);box-shadow:0 2px 8px rgba(60,80,140,.1);cursor:pointer;transition:transform .12s,opacity .2s}
 button:active{transform:scale(.97)}
-button.primary{background:linear-gradient(180deg,#3a3a3d,#1d1d1f);color:#fff;border-color:transparent;
-  box-shadow:0 6px 18px rgba(0,0,0,.25),inset 0 1px 0 rgba(255,255,255,.25)}
-button.bigbtn{padding:28px 16px;font-size:20px;border-radius:30px;margin:10px 0}
-select{background-image:linear-gradient(45deg,transparent 50%,#6e6e73 50%),linear-gradient(135deg,#6e6e73 50%,transparent 50%);
-  background-position:calc(100% - 22px) 50%,calc(100% - 16px) 50%;background-size:6px 6px;background-repeat:no-repeat}
-label{display:flex;align-items:center;justify-content:space-between;margin:12px 2px;font-size:16px}
-label input[type=number]{width:80px;padding:10px;text-align:center;margin:0;border-radius:14px}
-label input[type=checkbox]{
-  width:51px;height:31px;padding:0;margin:0;border:0;border-radius:99px;position:relative;
-  background:rgba(120,120,128,.25);box-shadow:none;transition:background .25s ease;cursor:pointer;flex:none;
-}
-label input[type=checkbox]::after{
-  content:"";position:absolute;top:2px;left:2px;width:27px;height:27px;border-radius:50%;background:#fff;
-  box-shadow:0 2px 6px rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.2,.8,.2,1);
-}
-label input[type=checkbox]:checked{background:var(--ink)}
-label input[type=checkbox]:checked::after{transform:translateX(20px)}
-input[type=file]{padding:12px;font-size:14px}
-.panel{max-height:0;opacity:0;overflow:hidden;transition:max-height .4s ease,opacity .3s ease,margin .3s ease}
-.panel.open{max-height:240px;opacity:1}
-.panel .inner{background:rgba(255,255,255,.4);border:1px solid var(--line);border-radius:24px;padding:4px 16px;margin:4px 0 8px}
-.big{font-size:40px;text-align:center;margin:56px 0;font-weight:700;letter-spacing:-.02em}
-.clock{font-size:68px;font-weight:700;text-align:center;letter-spacing:-.02em;margin:22px 0;
-  font-variant-numeric:tabular-nums;transition:color .3s ease}
+button:disabled{opacity:.45;cursor:default}
+button.primary{background:var(--accent);color:#fff;border-color:transparent}
+button.bigbtn{padding:16px;font-size:17px}
+button.mini{width:auto;display:inline-block;margin:0 0 0 6px;padding:6px 10px;font-size:13px;border-radius:10px}
+input[type=text],input[type=number],select,textarea{width:100%;padding:11px;border:1px solid var(--edge);border-radius:12px;background:rgba(255,255,255,.7);margin:6px 0}
+textarea{resize:vertical}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(43,58,103,.35)}
+label.row{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:12px 0}
+label.row input[type=number]{width:90px;margin:0;text-align:center}
+label.row input[type=checkbox]{width:22px;height:22px}
+.panel{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.panel.open{max-height:220px}
+.back,.help{position:absolute;top:14px;width:38px;height:38px;margin:0;padding:0;border-radius:50%;font-size:19px;line-height:1}
+.back{left:14px}.help{right:14px;font-weight:600}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.names{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:14px 0}
+.nm{width:auto;margin:0;padding:12px 18px;font-size:16px}
+.nm.seen{font-size:12px;padding:5px 10px;color:#8a93a6;background:transparent;box-shadow:none;border-color:transparent}
+.big{font-size:26px;font-weight:700;text-align:center;margin:8px 0}
+.clock{font-size:54px;font-weight:700;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0}
 .clock.low{color:#c0392b}
-.clock.up{font-size:44px;animation:pulse 1s ease-in-out infinite}
-@keyframes pulse{50%{opacity:.45}}
-.ord{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--line);font-size:18px;
-  animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
-.ord b{width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;display:flex;
-  align-items:center;justify-content:center;font-size:14px;flex:none}
-.small{color:var(--mute);font-size:13px}
-.row{display:flex;gap:8px}
-hr{border:0;border-top:1px solid var(--line);margin:22px 0}
-.item{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:12px 0}
-.item .w{flex:1}
-.item .c{font-size:12px;color:var(--mute);margin-bottom:2px}
-.hint{
-  display:inline-block;width:auto;margin:6px 0 0;padding:4px 12px;border-radius:99px;
-  background:rgba(255,255,255,.7);border:1px solid var(--line);font-size:13px;color:var(--mute);cursor:pointer;
-  transition:background .2s ease;
-}
-.hint:active{background:rgba(255,255,255,1)}
-.item button.mini{width:auto;margin:0;padding:8px 14px;font-size:13px;border-radius:99px}
-#menuBtn{
-  display:none;position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));
-  transform:translateX(-50%);width:auto;margin:0;padding:11px 22px;border-radius:99px;font-size:14px;z-index:10;
-  background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-  box-shadow:0 4px 16px rgba(30,40,80,.15),inset 0 1px 0 rgba(255,255,255,.9);
-}
-#menuBtn.on{display:block;animation:fadein .4s ease}
-#menuBtn:active{transform:translateX(-50%) scale(.96)}
-@keyframes fadein{from{opacity:0}to{opacity:1}}
-#modal{
-  position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:rgba(30,40,80,.22);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
-  opacity:0;pointer-events:none;transition:opacity .25s ease;
-}
+.clock.up{color:#c0392b;font-size:34px;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:.5}}
+.ord{display:flex;align-items:center;gap:10px;padding:7px 10px;border-radius:12px;opacity:.7}
+.ord b{width:24px;height:24px;border-radius:50%;background:rgba(43,58,103,.12);display:flex;align-items:center;justify-content:center;font-size:13px}
+.ord.cur{opacity:1;background:rgba(255,255,255,.7);font-weight:600}
+.peek{margin-top:18px;text-align:center;font-size:12px;color:#6b7390}
+.peek .nm{display:inline-block;margin:2px}
+.small{font-size:13px;color:#6b7390;text-align:center;margin:4px 0}
+hr{border:0;border-top:1px solid rgba(43,58,103,.12);margin:14px 0}
+.item{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 4px;border-bottom:1px solid rgba(43,58,103,.08)}
+.item .w{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.item .c{font-size:12px;color:#6b7390}
+.hint{font-size:13px;color:#6b7390;cursor:pointer;text-decoration:underline dotted}
+.q{font-size:18px;font-weight:600;color:var(--ink)}
+.step{text-align:center;padding:8px;border-radius:12px;background:rgba(255,255,255,.6);font-weight:600}
+.step button{display:inline-block;width:auto;margin:0 0 0 8px;padding:3px 10px;font-size:12px}
+.line{width:2px;height:22px;background:var(--accent);margin:0 auto;opacity:.5}
+.tag{font-size:12px;color:#6b7390;margin-left:6px}
+#menuBtn{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;padding:10px 20px;border-radius:999px;background:rgba(255,255,255,.7);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);z-index:5;font-size:14px}
+#menuBtn.on{display:block}
+#modal{position:fixed;inset:0;background:rgba(30,40,70,.35);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
 #modal.open{opacity:1;pointer-events:auto}
-#modal .sheet{
-  width:100%;max-width:320px;text-align:center;padding:26px 20px 18px;border-radius:32px;
-  background:rgba(255,255,255,.72);border:1px solid var(--edge);
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);
-  box-shadow:0 20px 60px rgba(30,40,80,.25),inset 0 1px 0 rgba(255,255,255,.9);
-  transform:scale(.92) translateY(10px);transition:transform .3s cubic-bezier(.2,.9,.3,1.2);
-}
+#modal .sheet{width:100%;max-width:380px;max-height:82vh;overflow:auto;background:rgba(255,255,255,.8);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge);border-radius:22px;padding:22px;box-shadow:0 20px 60px rgba(30,40,70,.3);transform:scale(.94);transition:transform .2s}
 #modal.open .sheet{transform:none}
-#modal h2{font-size:20px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px}
-#modal p{margin:0 0 16px;color:var(--mute);font-size:15px}
-#ver{
-  position:fixed;right:14px;bottom:10px;font-size:11px;color:var(--mute);
-  opacity:.7;pointer-events:none;letter-spacing:.02em;
-}
-@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
-  .screen{background:rgba(255,255,255,.88)}#modal .sheet{background:rgba(255,255,255,.96)}}
+#modal h2{margin:0 0 8px;text-align:center;font-size:20px}
+#modal p{white-space:pre-line;text-align:left;font-size:15px;color:var(--ink)}
+#ver{position:fixed;left:10px;bottom:6px;font-size:10px;opacity:.4}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style></head><body><div id="app"></div><div id="ver"></div>
-<button id="menuBtn" onclick="leaveRound()">Return to menu</button>
+</style>
+</head>
+<body>
+<div id="app"></div>
+<button id="menuBtn" onclick="abandon()">Abandon round</button>
 <div id="modal"><div class="sheet"><h2 id="mTitle"></h2><p id="mText"></p><div id="mBtns"></div></div></div>
+<div id="ver"></div>
 <script>
-const VERSION='1.2.1';
+const VERSION='1.3.0';
+const KEY='imposter_party_v1';
+const BUILTIN=`Foods,Pizza,Slice
+Foods,Sushi,Raw
+Foods,Taco,Tuesday
+Foods,Burger,Patty
+Foods,Pancake,Syrup
+Foods,Ice cream,Cone
+Foods,Popcorn,Movie
+Foods,Banana,Peel
+Foods,Cheese,Mouse
+Foods,Soup,Spoon
+Foods,Salad,Leafy
+Foods,Chocolate,Cocoa
+Objects,Umbrella,Rain
+Objects,Scissors,Cut
+Objects,Key,Lock
+Objects,Mirror,Reflection
+Objects,Candle,Wax
+Objects,Backpack,School
+Objects,Toothbrush,Bristles
+Objects,Clock,Tick
+Objects,Pillow,Sleep
+Objects,Ladder,Rungs
+Objects,Headphones,Music
+Objects,Glasses,Lenses
+Activities,Swimming,Pool
+Activities,Camping,Tent
+Activities,Fishing,Patience
+Activities,Karaoke,Mic
+Activities,Bowling,Pins
+Activities,Hiking,Trail
+Activities,Painting,Canvas
+Activities,Dancing,Rhythm
+Activities,Skiing,Snow
+Activities,Yoga,Stretch
+Activities,Baking,Oven
+Activities,Gardening,Soil
+Animals,Elephant,Trunk
+Animals,Penguin,Ice
+Animals,Giraffe,Tall
+Animals,Octopus,Tentacles
+Animals,Kangaroo,Pouch
+Animals,Owl,Night
+Animals,Dolphin,Clicks
+Animals,Bee,Buzz
+Animals,Camel,Hump
+Animals,Flamingo,Pink
+Animals,Turtle,Shell
+Animals,Wolf,Howl
+Places,Library,Quiet
+Places,Airport,Gate
+Places,Beach,Sand
+Places,Hospital,Nurse
+Places,Museum,Exhibit
+Places,Zoo,Cages
+Places,Cinema,Screen
+Places,Bakery,Morning
+Places,Castle,Moat
+Places,Volcano,Lava
+Places,Farm,Barn
+Places,Gym,Weights`;
 
-const BUILTIN=`category,word,hint
-Foods,Pizza,round
-Foods,Banana,yellow
-Foods,Sushi,rice
-Foods,Taco,folded
-Foods,Pancake,breakfast
-Foods,Popcorn,movies
-Foods,Watermelon,summer
-Foods,Spaghetti,twirl
-Foods,Hamburger,bun
-Foods,Ice Cream,melts
-Foods,Pretzel,knot
-Foods,Avocado,green
-Foods,Donut,hole
-Foods,Soup,spoon
-Foods,Cheese,aged
-Foods,Cereal,milk
-Objects,Umbrella,rain
-Objects,Backpack,straps
-Objects,Mirror,reflection
-Objects,Scissors,cut
-Objects,Candle,wax
-Objects,Key,lock
-Objects,Headphones,music
-Objects,Toothbrush,morning
-Objects,Clock,ticking
-Objects,Ladder,climb
-Objects,Pillow,soft
-Objects,Flashlight,dark
-Objects,Wallet,cards
-Objects,Sunglasses,bright
-Objects,Blanket,cozy
-Objects,Broom,sweep
-Activities,Swimming,water
-Activities,Camping,outdoors
-Activities,Karaoke,microphone
-Activities,Bowling,pins
-Activities,Fishing,patience
-Activities,Dancing,rhythm
-Activities,Hiking,trail
-Activities,Painting,canvas
-Activities,Skiing,snow
-Activities,Cooking,kitchen
-Activities,Yoga,stretch
-Activities,Gardening,soil
-Activities,Skateboarding,tricks
-Activities,Picnic,blanket
-Activities,Surfing,waves
-Activities,Chess,strategy
-Animals,Penguin,cold
-Animals,Elephant,heavy
-Animals,Owl,night
-Animals,Giraffe,tall
-Animals,Octopus,arms
-Animals,Kangaroo,pouch
-Animals,Dolphin,clicks
-Animals,Bee,buzz
-Animals,Turtle,shell
-Animals,Fox,sly
-Animals,Camel,desert
-Animals,Flamingo,pink
-Animals,Squirrel,acorns
-Animals,Shark,fin
-Animals,Frog,pond
-Animals,Bat,cave
-Places,Beach,sand
-Places,Library,quiet
-Places,Airport,travel
-Places,Hospital,doctors
-Places,Zoo,cages
-Places,Museum,exhibits
-Places,Gym,sweat
-Places,Cinema,dark
-Places,Farm,barn
-Places,Bakery,morning
-Places,Lighthouse,coast
-Places,Castle,medieval
-Places,Subway,underground
-Places,Playground,swings
-Places,Casino,luck
-Places,Volcano,hot`;
+const HELP=`THE GOAL
+Everyone gets the same secret word, except the impostor(s). Impostors only get a one-word hint and must bluff their way through.
+
+SETUP
+Enter everyone's name (one per line), choose how many impostors there are, and pick a category.
+
+GETTING ROLES
+Tap your own name to privately see your role. Pass the phone around in any order. The round can start once everyone has looked.
+
+CLUES
+Go around in the shown order. On your turn, say one clue about the word without saying the word itself. Impostors try to blend in.
+
+VOTING
+Discuss, vote, then reveal the impostors. The app asks two questions: were the impostors caught, and did they guess the word?
+
+POINTS
+Not caught + guessed the word: impostors +4
+Not caught: impostors +3
+Caught + guessed the word: impostors +1, everyone else +1
+Caught: everyone else +2
+
+FORGOT YOUR WORD?
+During the round, tap your name at the bottom of the screen.
+
+RECOMMENDED
+Play 2 clue rounds (each person gives 2 clues) and start without the timer. House rules are encouraged!`;
 
 const $=s=>document.querySelector(s);
-const parseCSV=t=>t.trim().split(/\r?\n/).map(l=>l.split(',').map(c=>c.trim())).filter(r=>r.length>=3&&r[0].toLowerCase()!=='category')
-  .map(([category,word,hint])=>({category,word,hint}));
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const clean=s=>s.replace(/,/g,' ').trim();
-const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean=s=>String(s).trim().replace(/\s+/g,' ');
+const fmt=s=>Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
-let S=JSON.parse(localStorage.getItem('imp')||'null')||{
-  players:['Player 1','Player 2','Player 3'],scores:{},imps:1,know:false,
-  timerOn:false,secs:30,turns:1,cat:'All'};
-if(!S.words){S.words=[...parseCSV(BUILTIN),...(S.custom||[])];delete S.custom;}
-if(!S.turns)S.turns=1;
-if(!S.secs||S.secs>600)S.secs=30;
-const save=()=>localStorage.setItem('imp',JSON.stringify(S));
-save();
-const words=()=>S.words;
-let R={};
-let timer;
+function parseCSV(t){
+  const rows=[];let bad=0;
+  t.split(/\r?\n/).forEach(ln=>{
+    if(!ln.trim())return;
+    const p=ln.split(',').map(clean);
+    if(p[0].toLowerCase()==='category'&&p[1]&&p[1].toLowerCase()==='word')return;
+    if(p.length!==3||!p[0]||!p[1]||!p[2]){bad++;return}
+    rows.push({c:p[0],w:p[1],h:p[2]});
+  });
+  return{rows,bad};
+}
 
-/* In-app dialogs (replace the system alert/confirm) */
-let dlgDone=null;
-function dialog(title,text,buttons,cancelValue){
+function load(){
+  const d={players:[],imps:1,know:false,timerOn:false,secs:30,rounds:2,cat:'All',words:null,scores:{}};
+  try{Object.assign(d,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+  if(!Array.isArray(d.words))d.words=parseCSV(BUILTIN).rows;
+  return d;
+}
+let S=load();
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let R=null,timer=null,lastKey='',M={cat:'All',q:''};
+const cats=()=>[...new Set(S.words.map(w=>w.c))];
+
+/* In-app dialogs */
+let dlgRes=null;
+function dialog(o){
   return new Promise(res=>{
-    const close=v=>{
-      $('#modal').classList.remove('open');
-      dlgDone=null;res(v);
-    };
-    dlgDone=()=>close(cancelValue);
-    $('#mTitle').textContent=title;
-    $('#mText').textContent=text;
+    const m=$('#modal');
+    $('#mTitle').textContent=o.title||'';
+    $('#mText').textContent=o.text||'';
     const box=$('#mBtns');box.innerHTML='';
-    buttons.forEach(b=>{
+    const close=v=>{m.classList.remove('open');dlgRes=null;res(v)};
+    dlgRes=()=>close(o.cancel===undefined?null:o.cancel);
+    o.buttons.forEach(b=>{
       const el=document.createElement('button');
       el.textContent=b.label;
       if(b.primary)el.className='primary';
       el.onclick=()=>close(b.value);
       box.appendChild(el);
     });
-    $('#modal').classList.add('open');
+    m.classList.add('open');
   });
 }
-const ask=(title,text,yes='Confirm',no='Cancel')=>
-  dialog(title,text,[{label:yes,value:true,primary:true},{label:no,value:false}],false);
-const tell=(title,text)=>dialog(title,text,[{label:'OK',value:true,primary:true}],true);
-$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&dlgDone)dlgDone();});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgDone)dlgDone();});
+const ask=(title,text,yes,no)=>dialog({title,text,buttons:[{label:no||'Cancel',value:false},{label:yes||'OK',value:true,primary:true}],cancel:false});
+const tell=(title,text)=>dialog({title,text,buttons:[{label:'OK',value:true,primary:true}],cancel:true});
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal'&&dlgRes)dlgRes()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&dlgRes)dlgRes()});
+$('#ver').textContent='v'+VERSION;
 
-function show(html,round){
+function show(h,inRound){
   clearInterval(timer);
-  $('#app').innerHTML='<div class="screen">'+html+'</div>';
-  $('#menuBtn').classList.toggle('on',!!round);
-}
-async function leaveRound(){
-  const ok=await ask('Return to menu?','The current round will be lost.','Return to menu','Keep playing');
-  if(ok)setup();
-}
-async function skipToVote(){
-  const ok=await ask('Skip to vote?','The remaining turns will be skipped.','Skip to vote','Keep going');
-  if(ok)result();
+  $('#app').innerHTML='<div class="screen">'+h+'</div>';
+  $('#menuBtn').classList.toggle('on',!!inRound);
+  window.scrollTo(0,0);
 }
 
+/* ---------- Main menu ---------- */
 function setup(){
-  const cats=['All',...new Set(words().map(w=>w.category))];
-  if(!cats.includes(S.cat))S.cat='All';
-  show(`<h1>Impostor</h1>
-  <textarea id="pl" rows="5" placeholder="One player per line">${esc(S.players.join('\n'))}</textarea>
-  <label>Impostors <input id="imps" type="number" min="1" value="${S.imps}"></label>
-  <label>Impostors know each other <input id="know" type="checkbox" ${S.know?'checked':''}></label>
-  <label>Timers <input id="tOn" type="checkbox" ${S.timerOn?'checked':''}
-    onchange="$('#tpanel').classList.toggle('open',this.checked)"></label>
-  <div id="tpanel" class="panel ${S.timerOn?'open':''}"><div class="inner">
-    <label>Rounds <input id="turns" type="number" min="1" value="${S.turns}"></label>
-    <label>Seconds per turn <input id="secs" type="number" min="5" value="${S.secs}"></label>
+  R=null;
+  const cs=cats();
+  if(S.cat!=='All'&&!cs.includes(S.cat))S.cat='All';
+  show(`<button class="help" onclick="help()" aria-label="How to play">?</button>
+  <h1>Imposter</h1><p>Pass-and-play party game</p>
+  <textarea id="pl" rows="5" placeholder="Player names, one per line">${esc(S.players.join('\n'))}</textarea>
+  <label class="row">Impostors<input id="imps" type="number" min="1" value="${S.imps}"></label>
+  <label class="row">Impostors know each other<input id="know" type="checkbox" ${S.know?'checked':''}></label>
+  <label class="row">Category
+    <select id="cat" style="width:60%"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}" ${c===S.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  <label class="row">Use a timer<input id="tmr" type="checkbox" ${S.timerOn?'checked':''} onchange="$('#tpanel').classList.toggle('open',this.checked)"></label>
+  <div class="panel ${S.timerOn?'open':''}" id="tpanel"><div class="inner">
+    <label class="row">Seconds per turn<input id="secs" type="number" min="5" value="${S.secs}"></label>
+    <label class="row">Clue rounds (clues per person)<input id="rnds" type="number" min="1" value="${S.rounds}"></label>
   </div></div>
-  <select id="cat">${cats.map(c=>`<option ${c===S.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
-  <button class="primary" onclick="start()">Start round</button>
-  <button onclick="readSetup();importScreen()">Import words</button>
-  <button onclick="readSetup();editIdx=-1;editor()">Word manager</button>
-  <button onclick="readSetup();scoreboard()">Scores</button>`);
+  <button class="primary bigbtn" onclick="startRound()">Start round</button>
+  <div class="two"><button onclick="openWords()">Word list</button><button onclick="openScores()">Scores</button></div>`);
 }
 function readSetup(){
-  S.players=$('#pl').value.split('\n').map(s=>s.trim()).filter(Boolean);
-  S.imps=Math.max(1,+$('#imps').value||1);S.know=$('#know').checked;
-  S.timerOn=$('#tOn').checked;
-  S.turns=Math.max(1,Math.floor(+$('#turns').value)||1);
-  S.secs=Math.max(5,Math.floor(+$('#secs').value)||30);
-  S.cat=$('#cat').value;save();
+  const seen=new Set();
+  S.players=$('#pl').value.split('\n').map(clean).filter(n=>{const k=n.toLowerCase();if(!n||seen.has(k))return false;seen.add(k);return true});
+  S.imps=Math.max(1,parseInt($('#imps').value)||1);
+  S.know=$('#know').checked;
+  S.timerOn=$('#tmr').checked;
+  S.secs=Math.max(5,parseInt($('#secs').value)||30);
+  S.rounds=Math.max(1,parseInt($('#rnds').value)||2);
+  S.cat=$('#cat').value;
+  save();
 }
-function start(){readSetup();newRound();}
-function newRound(){
+const help=()=>tell('How to play',HELP);
+function openWords(){readSetup();M={cat:'All',q:''};manager()}
+function openScores(){readSetup();scoresScreen()}
+
+/* ---------- Round ---------- */
+function startRound(){
+  if($('#pl'))readSetup();
   const n=S.players.length;
-  if(n<2)return tell('Not enough players','Add at least 2 players.');
-  if(S.imps>=n||S.imps<1)return tell('Too many impostors','You need fewer impostors than players.');
-  const pool=words().filter(w=>S.cat==='All'||w.category===S.cat);
-  if(!pool.length)return tell('No words','There are no words in that category.');
-  let choices=pool.filter(w=>w.word!==S.last);
-  if(!choices.length)choices=pool;
-  const pick=choices[Math.floor(Math.random()*choices.length)];
-  S.last=pick.word;save();
-  const idx=[...S.players.keys()].sort(()=>Math.random()-.5);
-  R={word:pick,imps:idx.slice(0,S.imps),order:[...idx].sort(()=>Math.random()-.5),i:0,t:0};
-  reveal();
-}
-function reveal(){
-  if(R.i>=S.players.length)return play();
-  show(`<p class="small" style="text-align:center">Pass the phone to</p><div class="big">${esc(S.players[R.i])}</div>
-  <button class="primary" onclick="secret()">Tap to see your role</button>`,true);
-}
-function secret(){
-  const isImp=R.imps.includes(R.i);
-  let body;
-  if(isImp){
-    const others=R.imps.filter(x=>x!==R.i).map(x=>S.players[x]);
-    body=`<div class="big">IMPOSTOR</div><p style="text-align:center">Hint: <b>${esc(R.word.hint)}</b></p>`+
-      (S.know&&others.length?`<p class="small" style="text-align:center">Other impostor: ${esc(others.join(', '))}</p>`:'');
-  } else body=`<p class="small" style="text-align:center">The word is</p><div class="big">${esc(R.word.word)}</div>`;
-  show(body+`<button class="primary" onclick="R.i++;reveal()">Hide and pass</button>`,true);
+  if(n<3)return tell('Need more players','Add at least 3 players, one name per line.');
+  const max=Math.max(1,Math.floor((n-1)/2));
+  if(S.imps>max)return tell('Too many impostors',`With ${n} players you can have up to ${max} impostor${max>1?'s':''}.`);
+  let pool=S.words.filter(w=>S.cat==='All'||w.c===S.cat);
+  if(!pool.length)return tell('No words','There are no words in this category. Add some in the word list.');
+  const fresh=pool.filter(w=>(w.c+'|'+w.w).toLowerCase()!==lastKey);
+  if(fresh.length)pool=fresh;
+  const word=pool[Math.floor(Math.random()*pool.length)];
+  lastKey=(word.c+'|'+word.w).toLowerCase();
+  const idx=S.players.map((_,i)=>i);
+  R={players:S.players.slice(),word,imp:shuffle(idx).slice(0,S.imps),order:shuffle(idx),
+     viewed:S.players.map(()=>false),t:0,left:0,paused:false,q1:null,q2:null,stage:'roles'};
+  roles();
 }
 
-function orderRows(){
-  return R.order.map((p,k)=>`<div class="ord" style="animation-delay:${k*50}ms"><b>${k+1}</b>${esc(S.players[p])}</div>`).join('');
+function roles(){
+  R.stage='roles';
+  const done=R.viewed.filter(Boolean).length,total=R.players.length,all=done===total;
+  show(`<h1>Check your role</h1>
+  <p>Tap your name to see your role in private. Pass the phone around in any order.</p>
+  <div class="names">${R.players.map((p,i)=>`<button class="nm ${R.viewed[i]?'seen':''}" onclick="peek(${i})">${esc(p)}</button>`).join('')}</div>
+  <button class="primary bigbtn" ${all?'':'disabled'} onclick="turn()">${all?'Start round':`Waiting for everyone (${done}/${total})`}</button>`,true);
 }
-function play(){
-  if(S.timerOn){
-    show(`<h1>Turn order</h1>
-    ${orderRows()}
-    <p class="small" style="text-align:center;margin-top:16px">${S.turns} round${S.turns>1?'s':''} · ${S.secs} seconds per turn</p>
-    <button class="primary bigbtn" onclick="R.t=0;turn()">Start timer</button>`,true);
+
+async function peek(i){
+  const name=R.players[i],was=R.paused;
+  R.paused=true;
+  const ok=await ask(`Are you ${name}?`,`Only ${name} should look at the screen.`,'Show my role','Cancel');
+  if(!ok){R.paused=was;return}
+  let t;
+  if(R.imp.includes(i)){
+    t='You are an IMPOSTOR\n\nHint: '+R.word.h;
+    if(S.know&&R.imp.length>1)t+='\n\nOther impostors: '+R.imp.filter(j=>j!==i).map(j=>R.players[j]).join(', ');
+  }else t='Your word is\n\n'+R.word.w;
+  await dialog({title:name,text:t,buttons:[{label:'Hide',value:true,primary:true}],cancel:true});
+  R.paused=was;
+  R.viewed[i]=true;
+  if(R.stage==='roles')roles();
+}
+
+function turn(){
+  R.stage='turn';
+  const n=R.players.length;
+  const list=cur=>R.order.map((p,k)=>`<div class="ord ${k===cur?'cur':''}"><b>${k+1}</b>${esc(R.players[p])}</div>`).join('');
+  const peekRow=`<div class="peek"><div>Forgot your role? Tap your name</div>${R.players.map((p,i)=>`<button class="nm seen" onclick="peek(${i})">${esc(p)}</button>`).join('')}</div>`;
+  if(!S.timerOn){
+    show(`<h1>Give your clues</h1><p>Go in this order. Say one clue about the word, without saying it.</p>${list(-1)}
+    <button class="primary bigbtn" onclick="vote()">Go to vote</button>${peekRow}`,true);
     return;
   }
-  show(`<h1>Give your hints</h1>${orderRows()}
-  <button class="primary" style="margin-top:18px" onclick="result()">Done, vote</button>`,true);
+  const total=n*S.rounds;
+  if(R.t>=total)return vote();
+  const k=R.t%n,rd=Math.floor(R.t/n)+1,last=R.t===total-1;
+  R.left=S.secs;
+  show(`<p>Clue round ${rd} of ${S.rounds}</p><h1>${esc(R.players[R.order[k]])}</h1>
+  <div class="clock" id="clk">${fmt(R.left)}</div>${list(k)}
+  <button class="primary bigbtn" onclick="nextTurn()">${last?'Done, go to vote':'Next player'}</button>
+  ${last?'':'<button onclick="skipToVote()">Skip to vote</button>'}${peekRow}`,true);
+  timer=setInterval(()=>{
+    if(!R||R.paused||R.left<=0)return;
+    R.left--;
+    const c=$('#clk');if(!c)return;
+    if(R.left<=0){c.textContent="Time's up";c.classList.add('up')}
+    else{c.textContent=fmt(R.left);c.classList.toggle('low',R.left<=5)}
+  },1000);
 }
-function turn(){
-  const n=R.order.length,total=n*S.turns;
-  if(R.t>=total)return result();
-  const p=R.order[R.t%n],rnd=Math.floor(R.t/n)+1;
-  const nextName=R.t+1<total?S.players[R.order[(R.t+1)%n]]:null;
-  show(`<p class="small" style="text-align:center;margin-bottom:0">Round ${rnd} of ${S.turns}</p>
-  <p class="small" style="text-align:center;margin:14px 0 0">Active player</p>
-  <div class="big" style="margin:8px 0 0">${esc(S.players[p])}</div>
-  <div class="clock" id="clock"></div>
-  <p class="small" style="text-align:center">${nextName?'Up next: '+esc(nextName):'Last turn'}</p>
-  <button class="primary bigbtn" onclick="R.t++;turn()">${nextName?'Done, next player':'Done, go to vote'}</button>
-  <button onclick="skipToVote()">Skip to vote</button>`,true);
-  const end=Date.now()+S.secs*1000;
-  const tick=()=>{
-    const c=$('#clock');if(!c)return clearInterval(timer);
-    const left=Math.max(0,Math.ceil((end-Date.now())/1000));
-    if(left>0){c.textContent=fmt(left);c.classList.toggle('low',left<=10);}
-    else{c.textContent="Time's up";c.classList.add('low','up');clearInterval(timer);
-      if(navigator.vibrate)navigator.vibrate(200);}
-  };
-  tick();timer=setInterval(tick,250);
+function nextTurn(){R.t++;turn()}
+async function skipToVote(){
+  R.paused=true;
+  const ok=await ask('Skip to vote?','The remaining turns will be skipped.','Skip to vote','Keep going');
+  R.paused=false;
+  if(ok)vote();
 }
-function result(){
-  const names=R.imps.map(i=>S.players[i]).join(', ');
-  show(`<h1>Reveal</h1><p>Word: <b>${esc(R.word.word)}</b></p><p>Impostor(s): <b>${esc(names)}</b></p>
-  <button onclick="award('caught')">Impostors caught</button>
-  <button onclick="award('guessed')">Caught, but guessed the word</button>
-  <button onclick="award('escaped')">Impostors escaped</button>`,true);
-}
-function award(r){
-  const add=(i,p)=>S.scores[S.players[i]]=(S.scores[S.players[i]]||0)+p;
-  S.players.forEach((_,i)=>{
-    const imp=R.imps.includes(i);
-    if(r==='caught'&&!imp)add(i,1);
-    if(r==='guessed'&&imp)add(i,1);
-    if(r==='escaped'&&imp)add(i,2);
-  });
-  save();scoreboard();
-}
-function scoreboard(){
-  const rows=S.players.map(p=>`<label><span>${esc(p)}</span><b>${S.scores[p]||0}</b></label>`).join('');
-  show(`<h1>Scores</h1>${rows}
-  <button class="primary" onclick="newRound()">Next round</button>
-  <button onclick="setup()">Return to menu</button>
-  <button onclick="S.scores={};save();scoreboard()">Reset scores</button>`);
+async function abandon(){
+  const ok=await ask('Abandon this round?','The current round will be lost and no points will be awarded.','Abandon round','Keep playing');
+  if(ok)setup();
 }
 
-function importScreen(){
-  show(`<h1>Import words</h1><p class="small">CSV: category,word,hint (one per line)</p>
-  <textarea id="csv" rows="8"></textarea><input type="file" id="f" accept=".csv,.txt">
-  <button class="primary" onclick="doImport()">Add words</button>
-  <button onclick="editIdx=-1;editor()">Word manager</button>
-  <button onclick="setup()">Back</button>`);
-  $('#f').onchange=e=>e.target.files[0].text().then(t=>$('#csv').value=t);
-}
-async function doImport(){
-  const rows=parseCSV($('#csv').value);
-  S.words.push(...rows);save();
-  await tell('Import complete',rows.length+(rows.length===1?' word added.':' words added.'));
-  setup();
+function vote(){
+  R.stage='vote';
+  show(`<h1>Time to vote</h1><p>Discuss, then everyone votes for who they think the impostor is. When you're ready, reveal who it was.</p>
+  <button class="primary bigbtn" onclick="reveal()">Reveal impostors</button>`,true);
 }
 
-let editIdx=-1,edCat='All',edQ='';
-function editor(){
-  const e=editIdx>=0?S.words[editIdx]:{category:'',word:'',hint:''};
-  const cats=[...new Set(S.words.map(w=>w.category))].sort();
-  if(edCat!=='All'&&!cats.includes(edCat))edCat='All';
-  show(`<h1>Word manager</h1>
-    <p class="small">${editIdx>=0?'Editing word':'Add a word'}</p>
-    <input id="ec" list="cl" placeholder="Category" value="${esc(e.category)}">
-    <datalist id="cl">${cats.map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
-    <input id="ew" placeholder="Word" value="${esc(e.word)}">
-    <input id="eh" placeholder="Impostor hint" value="${esc(e.hint)}">
-    <button class="primary" onclick="saveWord()">${editIdx>=0?'Save changes':'Add word'}</button>
-    ${editIdx>=0?'<button onclick="editIdx=-1;editor()">Cancel edit</button>':''}
-    <hr>
-    <select id="fc" onchange="edCat=this.value;renderList()">
-      ${['All',...cats].map(c=>`<option ${c===edCat?'selected':''}>${esc(c)}</option>`).join('')}</select>
-    <input id="fq" placeholder="Search words" value="${esc(edQ)}" oninput="edQ=this.value;renderList()">
-    <p class="small" id="count"></p>
-    <div id="list"></div>
-    <button onclick="restoreBuiltins()">Restore missing built-in words</button>
-    <button onclick="deleteCat()">Delete this category</button>
-    <button onclick="editIdx=-1;setup()">Back</button>`);
-  renderList();
+/* ---------- Scoring flowchart ---------- */
+function reveal(){R.stage='score';R.q1=null;R.q2=null;flow()}
+function flow(){
+  const m=R.imp.length>1,noun=m?'impostors':'impostor';
+  let h=`<h1>${m?'The impostors were':'The impostor was'}</h1><div class="big">${R.imp.map(j=>esc(R.players[j])).join(', ')}</div><hr>`;
+  if(R.q1===null){
+    h+=`<p class="q">Were the ${noun} caught?</p>
+    <div class="two"><button class="primary" onclick="ans(1,true)">Yes, caught</button><button onclick="ans(1,false)">No, they escaped</button></div>`;
+  }else{
+    h+=`<div class="step">${R.q1?'Caught':'Not caught'}<button onclick="redo()">Change</button></div><div class="line"></div>
+    <p class="q">Did the ${noun} guess the word correctly?</p>
+    <div class="two"><button class="primary" onclick="ans(2,true)">Yes</button><button onclick="ans(2,false)">No</button></div>`;
+  }
+  show(h,true);
 }
-function renderList(){
-  const q=edQ.toLowerCase();
-  const items=S.words.map((w,i)=>({w,i})).filter(({w})=>
-    (edCat==='All'||w.category===edCat)&&(!q||w.word.toLowerCase().includes(q)));
-  $('#count').textContent=items.length+' words';
-  $('#list').innerHTML=items.map(({w,i})=>`
-    <div class="item">
-      <div class="w"><div class="c">${esc(w.category)}</div>${esc(w.word)}<br>
-        <span class="hint" data-h="${esc(w.hint)}" onclick="toggleHint(this)">Show hint</span></div>
-      <button class="mini" onclick="editIdx=${i};editor();window.scrollTo(0,0)">Edit</button>
-      <button class="mini" onclick="delWord(${i})">Delete</button>
-    </div>`).join('')||'<p class="small">Nothing here.</p>';
+function redo(){R.q1=null;flow()}
+function ans(q,v){if(q===1){R.q1=v;flow()}else{R.q2=v;finish()}}
+
+function finish(){
+  const c=R.q1,g=R.q2;
+  let ip=0,cp=0,label;
+  if(!c&&g){ip=4;label='Escaped and guessed the word'}
+  else if(!c){ip=3;label='Impostors escaped'}
+  else if(g){ip=1;cp=1;label='Caught, but guessed the word'}
+  else{cp=2;label='Impostors caught'}
+  const rows=R.players.map((p,i)=>{
+    const isI=R.imp.includes(i),pts=isI?ip:cp;
+    S.scores[p]=(S.scores[p]||0)+pts;
+    return `<div class="item"><span class="w"><b>${esc(p)}<span class="tag">${isI?'impostor':''}</span></b></span><b>${pts>0?'+'+pts:'0'}</b></div>`;
+  }).join('');
+  save();
+  R.stage='done';
+  show(`<h1>${label}</h1><p>The word was <b>${esc(R.word.w)}</b>. The hint was <b>${esc(R.word.h)}</b>.</p>${rows}
+  <button class="primary bigbtn" onclick="startRound()">Next round</button>
+  <div class="two"><button onclick="scoresScreen()">Scores</button><button onclick="setup()">Main menu</button></div>`,false);
 }
-function toggleHint(el){
-  const shown=el.dataset.shown==='1';
-  el.textContent=shown?'Show hint':el.dataset.h;
-  el.dataset.shown=shown?'0':'1';
+
+function scoresScreen(){
+  const e=Object.entries(S.scores).sort((a,b)=>b[1]-a[1]);
+  show(`<button class="back" onclick="setup()" aria-label="Back">&larr;</button><h1>Scores</h1>
+  ${e.length?e.map(([n,s])=>`<div class="item"><span class="w"><b>${esc(n)}</b></span><b>${s}</b></div>`).join(''):'<p>No points yet.</p>'}
+  <button onclick="resetScores()" style="margin-top:16px">Reset scores</button>`);
 }
-function saveWord(){
-  const w={category:clean($('#ec').value),word:clean($('#ew').value),hint:clean($('#eh').value)};
-  if(!w.category||!w.word||!w.hint)return tell('Missing info','Fill in all three fields.');
-  if(editIdx>=0)S.words[editIdx]=w;else S.words.push(w);
-  editIdx=-1;save();editor();
+async function resetScores(){
+  const ok=await ask('Reset all scores?','Every player\'s score will go back to 0.','Reset','Cancel');
+  if(ok){S.scores={};save();scoresScreen()}
+}
+
+/* ---------- Word list ---------- */
+function manager(){
+  const cs=cats();
+  if(M.cat!=='All'&&!cs.includes(M.cat))M.cat='All';
+  show(`<button class="back" onclick="setup()" aria-label="Back">&larr;</button><h1>Word list</h1>
+  <select id="mc" onchange="M.cat=this.value;mlist()"><option value="All">All categories</option>${cs.map(c=>`<option value="${esc(c)}" ${c===M.cat?'selected':''}>${esc(c)}</option>`).join('')}</select>
+  <input type="text" id="mq" placeholder="Search words" value="${esc(M.q)}" oninput="M.q=this.value;mlist()">
+  <div class="two"><button class="primary" onclick="editWord(-1)">Add word</button><button onclick="importScreen()">Import</button></div>
+  <div id="ml"></div>
+  <div class="two"><button onclick="restore()">Restore built-ins</button><button id="dc" onclick="delCat()">Delete category</button></div>`);
+  mlist();
+}
+function mlist(){
+  const q=M.q.toLowerCase();
+  const items=S.words.map((w,i)=>({w,i})).filter(({w})=>(M.cat==='All'||w.c===M.cat)&&(!q||(w.w+' '+w.c).toLowerCase().includes(q)));
+  $('#ml').innerHTML=`<p class="small">${items.length} word${items.length===1?'':'s'}</p>`+items.map(({w,i})=>`<div class="item"><div class="w"><b>${esc(w.w)}</b><span class="c">${esc(w.c)}</span><span class="hint" data-h="${esc(w.h)}" onclick="this.textContent=this.classList.toggle('show')?this.dataset.h:'Show hint'">Show hint</span></div><button class="mini" onclick="editWord(${i})">Edit</button><button class="mini" onclick="delWord(${i})">Delete</button></div>`).join('');
+  $('#dc').style.display=M.cat==='All'?'none':'block';
+}
+function editWord(i){
+  const w=i>=0?S.words[i]:{c:M.cat==='All'?'':M.cat,w:'',h:''};
+  show(`<button class="back" onclick="manager()" aria-label="Back">&larr;</button><h1>${i>=0?'Edit word':'Add word'}</h1>
+  <input type="text" id="ec" list="cl" placeholder="Category" value="${esc(w.c)}"><datalist id="cl">${cats().map(c=>`<option value="${esc(c)}">`).join('')}</datalist>
+  <input type="text" id="ew" placeholder="Word" value="${esc(w.w)}">
+  <input type="text" id="eh" placeholder="Hint (one word works best)" value="${esc(w.h)}">
+  <button class="primary bigbtn" onclick="saveWord(${i})">Save</button>`);
+}
+function saveWord(i){
+  const c=clean($('#ec').value),w=clean($('#ew').value),h=clean($('#eh').value);
+  if(!c||!w||!h)return tell('Missing info','Category, word, and hint are all required.');
+  if(i>=0)S.words[i]={c,w,h};else S.words.push({c,w,h});
+  save();manager();
 }
 async function delWord(i){
-  const ok=await ask('Delete word?','"'+S.words[i].word+'" will be removed.','Delete','Cancel');
-  if(!ok)return;
-  S.words.splice(i,1);editIdx=-1;save();renderList();
+  const ok=await ask('Delete this word?',`"${S.words[i].w}" will be removed.`,'Delete','Cancel');
+  if(ok){S.words.splice(i,1);save();mlist()}
 }
-async function deleteCat(){
-  if(edCat==='All')return tell('Pick a category','Choose a category in the filter first.');
-  const ok=await ask('Delete category?','Every word in "'+edCat+'" will be removed.','Delete all','Cancel');
-  if(!ok)return;
-  S.words=S.words.filter(w=>w.category!==edCat);
-  edCat='All';save();editor();
+async function delCat(){
+  const ok=await ask('Delete category?',`Every word in "${M.cat}" will be removed.`,'Delete','Cancel');
+  if(ok){S.words=S.words.filter(w=>w.c!==M.cat);M.cat='All';save();manager()}
 }
-async function restoreBuiltins(){
-  const have=new Set(S.words.map(w=>w.category+'|'+w.word));
-  const missing=parseCSV(BUILTIN).filter(w=>!have.has(w.category+'|'+w.word));
-  S.words.push(...missing);save();
-  await tell('Restored',missing.length+(missing.length===1?' word restored.':' words restored.'));
-  editor();
+async function restore(){
+  const have=new Set(S.words.map(w=>(w.c+'|'+w.w).toLowerCase()));
+  const miss=parseCSV(BUILTIN).rows.filter(w=>!have.has((w.c+'|'+w.w).toLowerCase()));
+  if(!miss.length)return tell('Nothing to restore','All built-in words are already in your list.');
+  S.words.push(...miss);save();
+  await tell('Restored',`${miss.length} built-in word${miss.length===1?'':'s'} added back.`);
+  manager();
 }
 
-$('#ver').textContent='v'+VERSION;
+/* ---------- Import ---------- */
+function importScreen(){
+  show(`<button class="back" onclick="manager()" aria-label="Back">&larr;</button><h1>Import words</h1>
+  <p>One row per line: <b>category,word,hint</b><br>No commas inside a field. Imports are added to your list.</p>
+  <textarea id="imp" rows="8" placeholder="Foods,Pizza,Slice"></textarea>
+  <input type="file" id="file" accept=".csv,.txt,text/plain,text/csv" onchange="loadFile(this)">
+  <button class="primary bigbtn" onclick="doImport()">Import</button>`);
+}
+function loadFile(el){
+  const f=el.files[0];if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{$('#imp').value=r.result};
+  r.readAsText(f);
+}
+async function doImport(){
+  const {rows,bad}=parseCSV($('#imp').value);
+  if(!rows.length)return tell('Nothing imported',bad?`${bad} row${bad===1?'':'s'} could not be read. Use category,word,hint.`:'Paste some rows or choose a file first.');
+  S.words.push(...rows);save();
+  await tell('Import complete',`${rows.length} word${rows.length===1?'':'s'} added.`+(bad?`\n${bad} row${bad===1?'':'s'} skipped.`:''));
+  manager();
+}
+
 setup();
-</script></body></html>
+</script>
+</body>
+</html>
