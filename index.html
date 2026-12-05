@@ -92,8 +92,30 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 .step button{display:inline-block;width:auto;margin:0 0 0 8px;padding:3px 10px;font-size:12px;border-radius:999px;color:var(--accent)}
 .line{width:2px;height:22px;background:var(--accent);margin:0 auto;opacity:.6}
 .tag{font-size:12px;color:var(--accent);margin-left:6px;font-weight:400}
-#menuBtn{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;padding:10px 20px;border-radius:999px;
-  background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge);z-index:5;font-size:14px;box-shadow:var(--shadow)}
+
+/* Round screens: fill the height, bigger buttons, actions at the bottom */
+.screen.round{display:flex;flex-direction:column;min-height:calc(100vh - 120px);min-height:calc(100dvh - 120px)}
+.round .dock{margin-top:auto;padding-top:14px}
+.round h1{font-size:34px}
+.round p{font-size:16px}
+.round button{padding:22px 16px;font-size:20px;border-radius:20px;margin:10px 0}
+.round .step button{padding:4px 12px;font-size:13px;margin:0 0 0 8px;border-radius:999px}
+.round .two{gap:12px}
+.round .two button{min-height:110px}
+.round .names{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:16px 0}
+.round .nm{width:100%;padding:26px 10px;font-size:20px;border-radius:20px;margin:0}
+.round .nm.seen{font-size:13px;color:var(--muted);background:transparent}
+.round .ord{padding:11px 12px;font-size:18px}
+.round .ord b{width:28px;height:28px;font-size:14px}
+.round .clock{font-size:88px;margin:10px 0}
+.round .clock.up{font-size:44px}
+.round .big{font-size:32px}
+.round .q{font-size:22px}
+.round .peek{margin-top:10px;font-size:13px}
+.round .peek .nm{display:inline-block;width:auto;padding:12px 16px;font-size:15px;border-radius:999px;margin:3px;min-height:0}
+
+#menuBtn{display:none;position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);width:auto;padding:12px 24px;border-radius:999px;
+  background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border:1px solid var(--edge);z-index:5;font-size:15px;box-shadow:var(--shadow);margin:0}
 #menuBtn:active{transform:translateX(-50%) scale(.97)}
 #menuBtn.on{display:block}
 #modal{position:fixed;inset:0;background:var(--scrim);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
@@ -103,6 +125,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 #modal.open .sheet{transform:none}
 #modal h2{margin:0 0 8px;text-align:center;font-size:19px;font-weight:600}
 #modal p{white-space:pre-line;text-align:left;font-size:15px;color:var(--ink)}
+#modal button{padding:16px;font-size:17px;border-radius:16px}
 #ver{position:fixed;left:10px;bottom:6px;font-size:10px;color:var(--muted);opacity:.7}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -113,7 +136,7 @@ hr{border:0;border-top:1px solid var(--line);margin:14px 0}
 <div id="modal"><div class="sheet"><h2 id="mTitle"></h2><p id="mText"></p><div id="mBtns"></div></div></div>
 <div id="ver"></div>
 <script>
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const KEY='imposter_party_v1';
 const BUILTIN=`Foods,Pizza,Slice
 Foods,Sushi,Raw
@@ -261,7 +284,7 @@ $('#ver').textContent='v'+VERSION;
 
 function show(h,inRound){
   clearInterval(timer);
-  $('#app').innerHTML='<div class="screen">'+h+'</div>';
+  $('#app').innerHTML=`<div class="screen${inRound?' round':''}">`+h+'</div>';
   $('#menuBtn').classList.toggle('on',!!inRound);
   window.scrollTo(0,0);
 }
@@ -326,7 +349,7 @@ function roles(){
   show(`<h1>Check your role</h1>
   <p>Tap your name to see your role in private. Pass the phone around in any order.</p>
   <div class="names">${R.players.map((p,i)=>`<button class="nm ${R.viewed[i]?'seen':''}" onclick="peek(${i})">${esc(p)}</button>`).join('')}</div>
-  <button class="primary bigbtn" ${all?'':'disabled'} onclick="turn()">${all?'Start round':`Waiting for everyone (${done}/${total})`}</button>`,true);
+  <div class="dock"><button class="primary bigbtn" ${all?'':'disabled'} onclick="turn()">${all?'Start round':`Waiting for everyone (${done}/${total})`}</button></div>`,true);
 }
 
 async function peek(i){
@@ -352,7 +375,7 @@ function turn(){
   const peekRow=`<div class="peek"><div>Forgot your role? Tap your name</div>${R.players.map((p,i)=>`<button class="nm seen" onclick="peek(${i})">${esc(p)}</button>`).join('')}</div>`;
   if(!S.timerOn){
     show(`<h1>Give your clues</h1><p>Go in this order. Say one clue about the word, without saying it.</p>${list(-1)}
-    <button class="primary bigbtn" onclick="vote()">Go to vote</button>${peekRow}`,true);
+    <div class="dock"><button class="primary bigbtn" onclick="vote()">Go to vote</button>${peekRow}</div>`,true);
     return;
   }
   const total=n*S.rounds;
@@ -361,8 +384,8 @@ function turn(){
   R.left=S.secs;
   show(`<p>Clue round ${rd} of ${S.rounds}</p><h1>${esc(R.players[R.order[k]])}</h1>
   <div class="clock" id="clk">${fmt(R.left)}</div>${list(k)}
-  <button class="primary bigbtn" onclick="nextTurn()">${last?'Done, go to vote':'Next player'}</button>
-  ${last?'':'<button onclick="skipToVote()">Skip to vote</button>'}${peekRow}`,true);
+  <div class="dock"><button class="primary bigbtn" onclick="nextTurn()">${last?'Done, go to vote':'Next player'}</button>
+  ${last?'':'<button onclick="skipToVote()">Skip to vote</button>'}${peekRow}</div>`,true);
   timer=setInterval(()=>{
     if(!R||R.paused||R.left<=0)return;
     R.left--;
@@ -386,7 +409,7 @@ async function abandon(){
 function vote(){
   R.stage='vote';
   show(`<h1>Time to vote</h1><p>Discuss, then everyone votes for who they think the impostor is. When you're ready, reveal who it was.</p>
-  <button class="primary bigbtn" onclick="reveal()">Reveal impostors</button>`,true);
+  <div class="dock"><button class="primary bigbtn" onclick="reveal()">Reveal impostors</button></div>`,true);
 }
 
 /* ---------- Scoring flowchart ---------- */
@@ -395,12 +418,12 @@ function flow(){
   const m=R.imp.length>1,noun=m?'impostors':'impostor';
   let h=`<h1>${m?'The impostors were':'The impostor was'}</h1><div class="big">${R.imp.map(j=>esc(R.players[j])).join(', ')}</div><hr>`;
   if(R.q1===null){
-    h+=`<p class="q">Were the ${noun} caught?</p>
-    <div class="two"><button class="primary" onclick="ans(1,true)">Yes, caught</button><button onclick="ans(1,false)">No, they escaped</button></div>`;
+    h+=`<div class="dock"><p class="q">Were the ${noun} caught?</p>
+    <div class="two"><button class="primary" onclick="ans(1,true)">Yes, caught</button><button onclick="ans(1,false)">No, they escaped</button></div></div>`;
   }else{
     h+=`<div class="step">${R.q1?'Caught':'Not caught'}<button onclick="redo()">Change</button></div><div class="line"></div>
-    <p class="q">Did the ${noun} guess the word correctly?</p>
-    <div class="two"><button class="primary" onclick="ans(2,true)">Yes</button><button onclick="ans(2,false)">No</button></div>`;
+    <div class="dock"><p class="q">Did the ${noun} guess the word correctly?</p>
+    <div class="two"><button class="primary" onclick="ans(2,true)">Yes</button><button onclick="ans(2,false)">No</button></div></div>`;
   }
   show(h,true);
 }
